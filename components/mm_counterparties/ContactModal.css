@@ -1,0 +1,68 @@
+
+
+/* ── ContactModal-specific classes ── */
+.cm-sec-hdr {
+  background: #d4d0c8;
+  border-top: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 8px;
+  margin: 4px 0 2px;
+}
+
+.cm-row {
+  display: flex;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.cm-lbl {
+  width: 130px;
+  font-size: 12px;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.cm-inp {
+  flex: 1;
+  font-size: 12px;
+  border: 1px solid #aaa;
+  padding: 2px 5px;
+  height: 22px;
+  background: #fff;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.cm-sel {
+  flex: 1;
+  font-size: 12px;
+  border: 1px solid #aaa;
+  padding: 2px 5px;
+  height: 24px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.cm-divider {
+  border-top: 1px solid #e5e7eb;
+  margin: 6px 0;
+}
+
+.cm-copy-btn {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid #aaa;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 11px;
+  background: #e5e7eb;
+}
+
+.cm-panel {
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 4px 8px 6px;
+  margin-bottom: 2px;
+}

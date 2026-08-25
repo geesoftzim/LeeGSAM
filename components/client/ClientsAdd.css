@@ -1,0 +1,103 @@
+.card-divider {
+  background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 100%);
+  border-left: 4px solid #4f46e5;
+  padding: 5px 10px;
+  margin: -15px 0 12px 0;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-divider2 {
+  background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 100%);
+  border-left: 4px solid #4f46e5;
+  padding: 5px 10px;
+  margin: 5px 0 12px 0;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-divider3 {
+  background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 100%);
+  border-left: 4px solid #4f46e5;
+  padding: 5px 10px;
+  margin: 5px 0 12px 0;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 8px;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Two-column grid for Client Details tab */
+.client-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 24px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.client-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Left-align label text and fix input width within the client grid.
+   Specificity of .client-form-grid label (0,1,1) beats Tailwind's
+   .w-32 / .text-right (0,1,0), so no !important needed. */
+.client-form-grid label {
+  text-align: left;
+  width: 210px;
+  min-width: 110px;
+}
+
+.client-form-grid input:not([type="checkbox"]),
+.client-form-grid select {
+  flex: none;
+  width: 175px;
+}
+
+/* Client Number row: field grows, checkbox stays at content size */
+.client-number-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.client-number-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Allow the Client Number input to stretch within its row */
+.client-number-row input:not([type="checkbox"]) {
+  flex: 1;
+  width: auto;
+}
+
+/* Checkboxes row within left column */
+.client-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 4px 0;
+}
+
+@media (max-width: 800px) {
+  .client-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

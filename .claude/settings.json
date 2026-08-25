@@ -1,0 +1,23 @@
+﻿{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "additionalDirectories": [
+      "C:\\backups\\GSAM_MIPF\\GSAM_API-MMAllocationList\\GsamWebApi_Convert2",
+      "C:\\Users\\Leroy Chiyangwa\\Documents\\tut\\mipf_frontend_backend_logger"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "statusMessage": "Chiedza checking messages from Simba...",
+            "command": "$f='C:\\Users\\Leroy Chiyangwa\\Documents\\tut\\mipf_frontend_backend_logger\\messages\\pending_messages.md'; if(Test-Path $f){$c=Get-Content $f -Raw; if($c -match '->Chiedza.*PENDING'){$lines=($c|Select-String 'Issue:' -AllMatches|Select-Object -First 2|ForEach-Object{$_.Line.Trim()})-join' | '; Write-Output \"{`\"systemMessage`\":`\"Simba message for Chiedza: $lines`\"}\"}}"
+          }
+        ]
+      }
+    ]
+  }
+}

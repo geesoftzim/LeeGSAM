@@ -1,0 +1,15 @@
+services:
+  dashboard:
+    # ── For clients: pull from Docker Hub (uncomment after pushing) ──────────
+    image: l3r0y1994/gsam-trial:latest
+
+    # ── Build locally (use this until image is pushed to Docker Hub) ──────────
+    build:
+      context: .
+
+    ports:
+      - "3000:3000"
+    environment:
+      # Set this to the URL of YOUR API server
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:5010
+    restart: unless-stopped

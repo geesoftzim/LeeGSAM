@@ -1,0 +1,20 @@
+docker compose up --build
+# Build
+docker build -t l3r0y1994/gsam-dashboards:latest .
+
+# Push to Docker Hub
+docker push l3r0y1994/gsam-dashboards:latest
+
+And clients pull with:
+docker pull l3r0y1994/gsam-dashboards:latest
+docker run -p 3000:3000 l3r0y1994/gsam-dashboards:latest
+
+
+docker tag gsam-dashboards:latest l3r0y1994/gsam-dashboards:latest
+docker push l3r0y/fmw-dashboards:latest
+
+//==============================
+docker login
+docker build -t l3r0y1994/gsam-dashboards:latest .
+docker compose up -d 
+docker push l3r0y1994/gsam-dashboards:latest
