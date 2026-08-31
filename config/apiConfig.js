@@ -3,7 +3,7 @@
 //kkk pakashata ffff triedff
 const API_CONFIG = {  
   // Base URLs
-  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || "https://taren-unordinary-dartingly.ngrok-free.dev",//"http://192.168.100.16:5000",//"https://localhost:44356",//"https://taren-unordinary-dartingly.ngrok-free.dev",//"https://localhost:44356",//"__NEXT_PUBLIC_API_BASE_URL_PLACEHOLDER__",
+  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || "https://localhost:44356",// "https://taren-unordinary-dartingly.ngrok-free.dev",//"http://192.168.100.16:5000",//"https://localhost:44356",//"https://taren-unordinary-dartingly.ngrok-free.dev",//"https://localhost:44356",//"__NEXT_PUBLIC_API_BASE_URL_PLACEHOLDER__",
   BASE_URL2: process.env.REACT_APP_API_BASE_URL || "http://localhost:8300",
   // Authentication
   AUTH: {

@@ -205,7 +205,7 @@ function CounterSearchGrid(props) {
                 <Column dataField="Narrative" allowHiding={true}>
                     <RequiredRule />
                 </Column>
-                <Column dataField="currency" allowHiding={true}>
+                <Column dataField="currCode" caption='Currency' allowHiding={true}>
                     <RequiredRule />
                 </Column>
                 <Column dataField="accountTypeName" allowHiding={true}>
@@ -217,6 +217,23 @@ function CounterSearchGrid(props) {
                 <Column dataField="availableBalance" allowHiding={true}>
                     <RequiredRule />
                 </Column>
+
+
+                 <Column dataField="debitLimit" allowHiding={true}>
+                    <RequiredRule />
+                </Column>
+                <Column dataField="creditLimit" allowHiding={true}>
+                    <RequiredRule />
+                </Column>
+
+
+                 <Column dataField="actualDebit" allowHiding={true}>
+                    <RequiredRule />
+                </Column>
+                <Column dataField="actualCredit" allowHiding={true}>
+                    <RequiredRule />
+                </Column>
+
                { /* <Column dataField="City" />
                 <Column
                     dataField="Country"

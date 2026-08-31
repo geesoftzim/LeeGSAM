@@ -20,24 +20,20 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
   const workdate = workdateState?.workdate || "";
 
   // State for input fields
-  const [amount, setAmount] = useState(10000);
-  const [rate, setRate] = useState(10);
-  const [yearLength, setYearLength] = useState(360);
+  const [amount, setAmount] = useState("");
+  const [rate, setRate] = useState("");
+  const [yearLength, setYearLength] = useState("");
   const [valueDate, setValueDate] = useState(() => workdate ? new Date(workdate) : new Date());
-  const [maturityDate, setMaturityDate] = useState(() => {
-    const base = workdate ? new Date(workdate) : new Date();
-    const date = new Date(base);
-    date.setDate(date.getDate() + 365);
-    return date;
-  });
-  const [tenor, setTenor] = useState(365);
+  const [maturityDate, setMaturityDate] = useState(() => workdate ? new Date(workdate) : new Date());
+  const [tenor, setTenor] = useState("");
 
   // Track if user is manually editing tenor or dates
   const isUpdatingFromTenor = useRef(false);
   const isUpdatingFromDates = useRef(false);
 
   // State for other fields
-  const [exposure, setExposureInput] = useState(0);
+  const [exposure, setExposureInput] = useState("");
+  const [mgtFeeRate, setMgtFeeRate] = useState("");
   const [dealer, setDealerInput] = useState("");
   const [isHoldStatementChecked, setIsHoldStatementChecked] = useState(false);
   const [isPrescribedChecked, setIsPrescribedChecked] = useState(true);
@@ -59,7 +55,7 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
 
   // Selection state
   const [selectedDiscount, setSelectedDiscount] = useState(9);
-  const [selectedAssetType, setSelectedAsset] = useState(0);
+  const [selectedAssetType, setSelectedAsset] = useState("");
 
   // Format dropdown options
   const discountTypeOptions = React.useMemo(() => {
@@ -169,6 +165,8 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
     setExposureInput(e.target.value);
   };
 
+  const mgtFeeRateInput = (e) => setMgtFeeRate(e.target.value);
+
   const dealerInput = (e) => {
     setDealerInput(e.target.value);
   };
@@ -252,7 +250,7 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
         rolloverBalancePaymentType: 0,
         tradingCounterpart: "string",
         arrangementFeeRate: 0,
-        managementFeeRate: 0,
+        managementFeeRate: Number(mgtFeeRate) || 0,
         prescribed: isPrescribedChecked,
         secured: isSecuredChecked,
         yearLength: yearLength,
@@ -317,7 +315,7 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
   // Expose orderListModalSave to parent component via ref
   useImperativeHandle(ref, () => ({
     orderListModalSave,
-  }), [valueDate, maturityDate, rate, amount, selectedDiscount, selectedAssetType, yearLength, isPrescribedChecked, isSecuredChecked, onOrderSaved, onOrderSaveComplete]);
+  }), [valueDate, maturityDate, rate, amount, selectedDiscount, selectedAssetType, yearLength, mgtFeeRate, isPrescribedChecked, isSecuredChecked, onOrderSaved, onOrderSaveComplete]);
 
   // API call function
   const fetchCalculationData = async () => {
@@ -352,7 +350,7 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
         rolloverBalancePaymentType: 0,
         tradingCounterpart: "string",
         arrangementFeeRate: 0,
-        managementFeeRate: 0,
+        managementFeeRate: Number(mgtFeeRate) || 0,
         prescribed: isPrescribedChecked,
         secured: isSecuredChecked,
         yearLength: yearLength,
@@ -442,7 +440,7 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
           <div className="space-y-4">
             <div className="inline-flex space-x-4">
               <InLineOrderDetailsFields
-                name="Amount"
+                name="Nominal"
                 placeholder=""
                 value={amount}
                 onInput={amountInput}
@@ -506,7 +504,7 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
                 type="number"
               />
               <InLineOrderDetailsFields
-                name="Year Length"
+                name="Currency Year Length"
                 placeholder=""
                 value={yearLength}
                 onInput={yearLengthInput}
@@ -521,6 +519,19 @@ const GenericTabs = forwardRef(({ tabs, activeTab, setActiveTab, onCalculationDa
                 options={discountTypeOptions}
                 onSelect={handleDiscountSelect}
               />
+            </div>
+
+            <div className="inline-flex space-x-4">
+              <InLineOrderDetailsFields
+                name="Mgt Fee %"
+                placeholder=""
+                value={mgtFeeRate}
+                onInput={mgtFeeRateInput}
+                type="number"
+              />
+            </div>
+
+            <div className="inline-flex space-x-4">
               <InLineOrderDetailsFields
                 name="Dealer"
                 placeholder=""

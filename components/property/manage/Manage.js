@@ -532,6 +532,7 @@ export default function Manage() {
       subdivided:       form.subdivided,
       notes:            form.notes,
       numberOfUnits:    Number(form.numberOfUnits),
+      marketValue:      Number(form.marketValue),
       bookValue:        Number(form.bookValue),
       cost:             0,
       unitPrice:        Number(form.initialUnitPrice),
@@ -699,15 +700,8 @@ export default function Manage() {
               </div>
               {/* Right */}
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {/* Read-only computed values */}
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 128, fontSize: 12, color: "#374151", flexShrink: 0 }}>Market Value</span>
-                  <span style={{ flex: 1, textAlign: "right", fontSize: 12, padding: "5px 8px", border: "1px solid #e5e7eb", borderRadius: 4, background: "#f9fafb" }}>{f2(form.marketValue)}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 128, fontSize: 12, color: "#374151", flexShrink: 0 }}>Book Value</span>
-                  <span style={{ flex: 1, textAlign: "right", fontSize: 12, padding: "5px 8px", border: "1px solid #e5e7eb", borderRadius: 4, background: "#f9fafb" }}>{f2(form.bookValue)}</span>
-                </div>
+                <InLineOrderDetailsFields name="Market Value" value={form.marketValue} onInput={onChange("marketValue")} type="number" disabled={!isEditing} />
+                <InLineOrderDetailsFields name="Book Value"   value={form.bookValue}   onInput={onChange("bookValue")}   type="number" disabled={!isEditing} />
                 <InLineOrderDetailsFields name="Number of Units" value={form.numberOfUnits} onInput={onChange("numberOfUnits")} type="number" disabled={!isEditing} />
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 128, fontSize: 12, color: "#374151", flexShrink: 0 }}>Initial Unit Price</span>

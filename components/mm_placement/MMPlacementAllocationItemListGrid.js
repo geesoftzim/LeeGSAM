@@ -23,7 +23,9 @@ import {
 import {
   Badge,
   BriefcaseBusiness,
+  BriefcaseConveyorBeltIcon,
   ChessQueen,
+  CoinsIcon,
   CreditCard,
   Image,
   Landmark,
@@ -33,7 +35,11 @@ import {
 import {
   FaTimes,
   FaSearch,
+  FaBan,
+  FaSave,
+  FaChessKing,
 } from "react-icons/fa";
+import { Button as ShadcnButton } from "@/components/ui/button";
 import ContextMenu from "devextreme-react/context-menu";
 import { Button } from "devextreme-react/button";
 import { LoadPanel } from "devextreme-react/load-panel"; // ✅ Add LoadPanel
@@ -52,6 +58,7 @@ import { fetchAccountDetails } from "../reduxtuto/counter/AccountDetailsSlice";
 import { CheckCircle2, XCircle } from "lucide-react";
 
 import API_CONFIG, { getApiUrl } from "@/config/apiConfig";
+import MMPlacementCounterSearchGrid from './MMPlacementCounterSearchGrid';
 const exportFormats = ["xlsx", "pdf"];
 
 function SelectedEmployee(props) {
@@ -88,123 +95,54 @@ function DetailSection(props) {
 
 function StatusCell(props) {
   const data = props.data;
+  const ic = { display: "flex", alignItems: "center", justifyContent: "center" };
 
-  if (
-    data.confirmed
-  ) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <CheckCircle2 size={20} color="green" />
-      </div>
-    );
+  // Unconfirmed
+  if (!data.confirmed && !data.matured && !data.maturitySettled && !data.maturitySettlementConfirmed) {
+    return <div style={ic}><TriangleAlert size={20} color="yellow" /></div>;
   }
 
+  // Confirmed, active (status 1)
+  if (data.status == 1 && data.confirmed && !data.matured && !data.maturitySettled && !data.maturitySettlementConfirmed) {
+    return <div style={ic}><CheckCircle2 size={20} color="green" /></div>;
+  }
+
+  // Rejected
   if (data.rejected) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <XCircle size={20} color="red" />
-      </div>
-    );
+    return <div style={ic}><XCircle size={20} color="red" /></div>;
   }
 
-  if (
-
-    !data.rejected &&
-    !data.confirmed 
-  ) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <TriangleAlert size={20} color="yellow" />
-      </div>
-    );
-  }
-  if (
-    data.confirmed &&
-    data.matured &&
-    data.maturitySettled &&
-    !data.maturitySettlementConfirmed
-  ) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <CreditCard size={20} color="green" />
-      </div>
-    );
+  // Fully complete (status 6) — matured, settled, confirmed
+  if (data.status == 6 && data.matured && data.maturitySettled && data.maturitySettlementConfirmed) {
+    return <div style={ic}><FaChessKing size={20} color="yellow" /></div>;
   }
 
-  if (
-    data.confirmed &&
-    data.matured &&
-    !data.maturitySettled &&
-    !data.maturitySettlementConfirmed
-  ) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <BriefcaseBusiness size={20} color="brown" />
-      </div>
-    );
+  // Maturity settled but not yet confirmed
+  if (data.confirmed && data.matured && data.maturitySettled && !data.maturitySettlementConfirmed) {
+    return <div style={ic}><CreditCard size={20} color="green" /></div>;
   }
 
-  if (
-    data.status == 7 &&
-    data.confirmed &&
-    !data.rejected &&
-    data.matured &&
-    data.maturitySettled &&
-    data.maturitySettlementConfirmed
-  ) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <RefreshCcw size={20} color="blue" />
-      </div>
-    );
+  // Matured but not yet settled
+  if (data.confirmed && data.matured && !data.maturitySettled && !data.maturitySettlementConfirmed) {
+    return <div style={ic}><BriefcaseBusiness size={20} color="brown" /></div>;
   }
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <span style={{ fontSize: "12px", color: "#999" }}>-</span>
-    </div>
-  );
+
+  // Settlement confirmed (status 3), not yet matured
+  if (data.status == 3 && data.confirmed && data.settled && data.settlementConfirmed && !data.matured && !data.maturitySettled && !data.maturitySettlementConfirmed) {
+    return <div style={ic}><BriefcaseConveyorBeltIcon size={20} color="blue" /></div>;
+  }
+
+  // Rollover (status 7)
+  if (data.status == 7 && data.confirmed && !data.rejected && data.matured && data.maturitySettled && data.maturitySettlementConfirmed) {
+    return <div style={ic}><RefreshCcw size={20} color="blue" /></div>;
+  }
+
+  // Settled (status 2), not matured
+  if (data.status == 2 && data.confirmed && !data.rejected && !data.matured && !data.maturitySettled && data.settled && !data.maturitySettlementConfirmed) {
+    return <div style={ic}><CoinsIcon size={20} color="yellow" /></div>;
+  }
+
+  return <div style={ic}><span style={{ fontSize: "12px", color: "#999" }}>-</span></div>;
 }
 
 function exportGrid(e) {
@@ -242,34 +180,64 @@ const navBtn = { height:22, minWidth:24, padding:"0 4px", fontSize:11, border:"2
 const thStyle = { padding:"2px 6px", textAlign:"left", fontWeight:700, fontSize:11, borderRight:"1px solid #bbb" };
 const tdStyle = { padding:"2px 6px", borderRight:"1px solid #eee", whiteSpace:"nowrap", overflow:"hidden", maxWidth:160 };
 const todayLocalStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const ITEM_MODAL_EMPTY = { name:"", valueDate:todayLocalStr(), amount:"", accountID:0, managementFee:0, commissionRate:0, vat:false, withholdingTax:false, residentShareholdersTax:false, takeOn:false, managed:false };
+const fmtDate = (ds) => {
+  if (!ds) return "—";
+  const d = new Date(ds);
+  return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" });
+};
+const fmtNum = (v, dp = 2) => v != null ? Number(v).toLocaleString(undefined, { minimumFractionDigits:dp, maximumFractionDigits:dp }) : "—";
+const ITEM_MODAL_EMPTY = { name:"", valueDate:todayLocalStr(), maturityDate:"", amount:"", rate:"", tenor:"", accrInterest:0, accountID:0, managementFee:0, commissionRate:0, vat:false, withholdingTax:false, residentShareholdersTax:false, takeOn:false, managed:false };
 
 const ITEM_ACCT_EMPTY  = { accountNo:"", allocationLimit:"", actualBalance:"", availableBalance:"" };
 
 function MMPlacementAllocationItemListGrid(props) {
-  const count = useSelector((state) => state.counter) || {
-    accountNo: "N/A",
-    currCode: "N/A",
-  };
   const workdate = useSelector((state) => state.workdateparams?.workdate) || todayLocalStr();
 
   const [isModalOpen, setIsModalOpen]   = useState(false);
   const [itemForm, setItemForm]         = useState(() => ({ ...ITEM_MODAL_EMPTY, valueDate: workdate }));
 
 const [itemAcct, setItemAcct]         = useState(ITEM_ACCT_EMPTY);
-  const [itemSearchResults, setItemSearchResults] = useState([]);
-  const [itemSearchIdx, setItemSearchIdx]         = useState(0);
-  const [isItemSearching, setIsItemSearching]     = useState(false);
+  const [inputValue,     setInputValue]     = useState("");
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [placementDeal,    setPlacementDeal]    = useState(null);
+  const [loadingPlacement, setLoadingPlacement] = useState(false);
   const [isSavingItem, setIsSavingItem]   = useState(false);
   const imf = (k) => (e) => setItemForm((p) => ({ ...p, [k]: e.target.value }));
   const imc = (k) => (e) => setItemForm((p) => ({ ...p, [k]: e.target.checked }));
 
+  const loadPlacementDetails = async () => {
+    const dealID = props.selectedOrder?.id;
+    if (!dealID) return;
+    setLoadingPlacement(true);
+    try {
+      const res  = await fetch(getApiUrl(API_CONFIG.MONEYMARKET.DEAL_VIEW), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dealID, valueDate: workdate }),
+      });
+      const json = await res.json();
+      const d    = json?.data?.[0] ?? null;
+      setPlacementDeal(d);
+      if (d) {
+        const toISO = (ds) => { const dt = new Date(ds); return isNaN(dt.getTime()) ? "" : `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`; };
+        setItemForm(p => ({
+          ...p,
+          valueDate:    toISO(d.valueDate)    || p.valueDate,
+          maturityDate: toISO(d.maturityDate) || "",
+          rate:         d.rate         ?? "",
+          tenor:        d.tenor        ?? "",
+          accrInterest: d.interestAccrued ?? 0,
+        }));
+      }
+    } catch (e) { console.error("DealView load error:", e); }
+    finally { setLoadingPlacement(false); }
+  };
+
   const handleSaveItem = async () => {
     if (!itemForm.accountID) { alert("Please select an account first."); return; }
     if (!itemForm.amount || Number(itemForm.amount) === 0) { alert("Amount is required."); return; }
-    const maturityDate = props.selectedOrder?.maturityDate ?? props.selectedOrder?.MaturityDate ?? "";
-    const rate         = props.selectedOrder?.rate         ?? props.selectedOrder?.Rate         ?? 0;
-    if (!maturityDate) { alert("No maturity date on the allocation order."); return; }
+    const maturityDate = itemForm.maturityDate || "";
+    const rate         = itemForm.rate         ?? 0;
+    if (!maturityDate) { alert("Maturity date is required."); return; }
     setIsSavingItem(true);
     try {
       const res = await fetch(getApiUrl(API_CONFIG.MONEYMARKET.ALLOCATION_ORDER_ITEM_CREATE), {
@@ -307,14 +275,17 @@ const [itemAcct, setItemAcct]         = useState(ITEM_ACCT_EMPTY);
 
   const handleOpenModal = () => {
     setItemForm({ ...ITEM_MODAL_EMPTY, valueDate: workdate });
+    setPlacementDeal(null);
     setIsModalOpen(true);
+    loadPlacementDetails();
   };
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setItemForm({ ...ITEM_MODAL_EMPTY, valueDate: workdate });
     setItemAcct(ITEM_ACCT_EMPTY);
-    setItemSearchResults([]);
-    setItemSearchIdx(0);
+    setInputValue("");
+    setIsSearchActive(false);
+    setPlacementDeal(null);
   };
 
   const loadItemAccountDetails = async (accountID, valueDate) => {
@@ -358,38 +329,17 @@ const [itemAcct, setItemAcct]         = useState(ITEM_ACCT_EMPTY);
     } catch (e) { console.error("Item account details error:", e); }
   };
 
-  const handleItemAccountSearch = async () => {
+  const handleSearch = () => {
     if (!itemForm.name.trim()) return;
-    setIsItemSearching(true);
-    try {
-      const res  = await fetch(getApiUrl(API_CONFIG.ORDERS.ACCOUNT_SEARCH), {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          SearchString:      itemForm.name,
-          ValueDate:         workdate,
-          MMAllowAllocation: true,
-          CurrencyID:        Number(props.selectedOrder?.currencyID) || 0,
-        }),
-      });
-      const json = await res.json();
-      const list = json?.data || [];
-      setItemSearchResults(list);
-      setItemSearchIdx(0);
-      if (list.length > 0) {
-        setItemForm((p) => ({ ...p, name: list[0].name || list[0].Name || "" }));
-        const id = list[0].iD ?? list[0].ID ?? list[0].id;
-        if (id) await loadItemAccountDetails(id, workdate,1);
-      }
-    } catch (e) { console.error("Item AccountSearch error:", e); }
-    finally { setIsItemSearching(false); }
+    setInputValue(itemForm.name.trim());
+    setIsSearchActive(true);
   };
 
-  const selectItemSearchResult = async (item, idx) => {
-    const id = Number(item.iD ?? item.ID ?? item.id ?? item.accountID ?? item.AccountID ?? 0);
-    setItemSearchIdx(idx ?? 0);
-    setItemForm((p) => ({ ...p, name: item.name || item.Name || "" }));
-    setItemSearchResults([]);
-    await loadItemAccountDetails(id, workdate);
+  const handleAccountSelect = (row) => {
+    const id = row?.id ?? row?.ID ?? row?.accountID ?? 0;
+    setItemForm(p => ({ ...p, name: row?.name || row?.Name || p.name }));
+    setIsSearchActive(false);
+    if (id) loadItemAccountDetails(id, workdate);
   };
 
   const [selectedEmployee, setSelectedEmployee] = useState();
@@ -1418,14 +1368,83 @@ const onContextMenuPreparing = useCallback(
         onRequestClose={handleCloseModal}
         className="enterprise-modal"
         overlayClassName="enterprise-modal-overlay"
-        style={{ content: { width: 520, maxHeight: "92vh", overflowY: "auto" } }}
+        style={{ content: { width: 560, maxHeight: "92vh", overflowY: "auto" } }}
       >
         <div className="modal-header">
-          <span>Allocation Order Item</span>
+          <span>Allocate Placement</span>
           <button className="modal-close-btn" onClick={handleCloseModal}><FaTimes /></button>
         </div>
 
         <div style={{ padding:"4px 10px 10px", background:"#f0f0f0" }}>
+
+          {/* ── Placement Details ─────────────────────────────────── */}
+          <div style={secHdr}>Placement Details</div>
+          <div style={{ background:"#fff", border:"1px solid #ccc", padding:"4px 8px 6px", marginBottom:2, fontSize:12 }}>
+            {loadingPlacement ? (
+              <div style={{ padding:"8px", color:"#666" }}>Loading…</div>
+            ) : placementDeal ? (
+              <>
+                <div style={{ display:"flex", padding:"2px 0" }}>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={lbl}>Counterparty</span>
+                    <span style={{ fontWeight:600 }}>{placementDeal.counterpartyName}</span>
+                  </div>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={{ width:100, flexShrink:0 }}>Currency</span>
+                    <span style={{ color:"#1a56db", fontWeight:600 }}>{placementDeal.currCode}</span>
+                  </div>
+                </div>
+                <div style={{ display:"flex", padding:"2px 0" }}>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={lbl}>Deal No.</span>
+                    <span>{placementDeal.dealNo}</span>
+                  </div>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={{ width:100, flexShrink:0 }}>Rate</span>
+                    <span>{fmtNum(placementDeal.rate)}</span>
+                  </div>
+                </div>
+                <div style={{ display:"flex", padding:"2px 0" }}>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={lbl}>Value Date</span>
+                    <span>{fmtDate(placementDeal.valueDate)}</span>
+                  </div>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={{ width:100, flexShrink:0 }}>Nominal</span>
+                    <span>{fmtNum(placementDeal.nominal)}</span>
+                  </div>
+                </div>
+                <div style={{ display:"flex", padding:"2px 0" }}>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={lbl}>Maturity Date</span>
+                    <span>{fmtDate(placementDeal.maturityDate)}</span>
+                  </div>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={{ width:100, flexShrink:0 }}>Maturity Value</span>
+                    <span>{fmtNum(placementDeal.maturityValue)}</span>
+                  </div>
+                </div>
+                <div style={{ display:"flex", padding:"2px 0" }}>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={lbl}>Tenor</span>
+                    <span>{placementDeal.tenor ?? "—"}</span>
+                  </div>
+                </div>
+                <div style={{ display:"flex", padding:"2px 0" }}>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={lbl}>Instrument Lim.</span>
+                    <span>{fmtNum(placementDeal.instrumentLimit)}</span>
+                  </div>
+                  <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                    <span style={{ width:100, flexShrink:0 }}>Actual Limit</span>
+                    <span>{fmtNum(placementDeal.instrumentActualLimit)}</span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div style={{ padding:"8px", color:"#999" }}>No placement selected</div>
+            )}
+          </div>
 
           {/* ── Allocation Account Details ─────────────────────────── */}
           <div style={secHdr}>Allocation Account Details</div>
@@ -1437,42 +1456,20 @@ const onContextMenuPreparing = useCallback(
               <input
                 style={{ ...inp, flex:1 }}
                 value={itemForm.name}
-                onChange={imf("name")}
-                onKeyDown={(e) => { if (e.key === "Enter") handleItemAccountSearch(); }}
+                onChange={(e) => { imf("name")(e); setIsSearchActive(false); }}
+                onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
               />
-              <button style={navBtn} title="Search" onClick={handleItemAccountSearch} disabled={isItemSearching}>
-                {isItemSearching ? "…" : <FaSearch style={{ fontSize:10 }} />}
+              <button style={navBtn} title="Search" onClick={handleSearch}>
+                <FaSearch style={{ fontSize:10 }} />
               </button>
             </div>
 
             {/* Search results grid */}
-            {itemSearchResults.length > 0 && (
-              <div style={{ border:"1px solid #aaa", marginTop:2, marginBottom:4, maxHeight:150, overflowY:"auto" }}>
-                <table style={{ width:"100%", borderCollapse:"collapse", fontSize:11 }}>
-                  <thead>
-                    <tr style={{ background:"#d4d0c8", position:"sticky", top:0 }}>
-                      <th style={thStyle}>Name</th>
-                      <th style={thStyle}>Account No.</th>
-                      <th style={thStyle}>Currency</th>
-                      <th style={thStyle}>Type</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {itemSearchResults.map((r, i) => (
-                      <tr key={i} onClick={() => selectItemSearchResult(r, i)}
-                        style={{ cursor:"pointer", background: itemSearchIdx === i ? "#cce5ff" : i % 2 === 0 ? "#fff" : "#f5f5f5" }}
-                        onMouseEnter={(e) => { if (itemSearchIdx !== i) e.currentTarget.style.background = "#e8f0fe"; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = itemSearchIdx === i ? "#cce5ff" : i % 2 === 0 ? "#fff" : "#f5f5f5"; }}
-                      >
-                        <td style={tdStyle}>{r.name || r.Name || ""}</td>
-                        <td style={tdStyle}>{r.accountNo || r.AccountNo || ""}</td>
-                        <td style={tdStyle}>{r.currCode || r.CurrCode || ""}</td>
-                        <td style={tdStyle}>{r.accountTypeName || r.AccountTypeName || ""}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {isSearchActive && (
+              <MMPlacementCounterSearchGrid
+                inputed={inputValue}
+                onSelect={handleAccountSelect}
+              />
             )}
 
             {/* Account No. | Allocation Limit */}
@@ -1504,22 +1501,47 @@ const onContextMenuPreparing = useCallback(
           <div style={secHdr}>Allocation Details</div>
           <div style={{ background:"#fff", border:"1px solid #ccc", padding:"4px 8px 8px", marginBottom:2 }}>
 
-            {/* Value Date */}
-            <div style={row}>
-              <span style={lbl}>Value Date</span>
-              <input type="date" style={{ ...inp, maxWidth:160 }} value={itemForm.valueDate} onChange={imf("valueDate")} />
-            </div>
-
-            {/* Amount | Management Fee */}
+            {/* Nominal | Rate */}
             <div style={{ display:"flex", gap:16, padding:"3px 0", alignItems:"center" }}>
               <div style={{ flex:1, display:"flex", alignItems:"center" }}>
-                <span style={lbl}>Amount</span>
+                <span style={lbl}>Nominal</span>
                 <input style={inp} value={itemForm.amount} onChange={imf("amount")} />
               </div>
               <div style={{ flex:1, display:"flex", alignItems:"center" }}>
-                <span style={{ width:100, fontSize:12, flexShrink:0 }}>Management Fee</span>
-                <input type="number" style={inp} value={itemForm.managementFee} onChange={imf("managementFee")} />
+                <span style={{ width:110, fontSize:12, flexShrink:0 }}>Rate</span>
+                <input type="number" style={{ ...inp, flex:"none", width:90 }} value={itemForm.rate} onChange={imf("rate")} />
               </div>
+            </div>
+
+            {/* Value Date | Commission Rate */}
+            <div style={{ display:"flex", gap:16, padding:"3px 0", alignItems:"center" }}>
+              <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                <span style={lbl}>Value Date</span>
+                <input type="date" style={{ ...inp, maxWidth:160 }} value={itemForm.valueDate} onChange={imf("valueDate")} />
+              </div>
+              <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                <span style={{ width:110, fontSize:12, flexShrink:0 }}>Commission Rate</span>
+                <input type="number" style={{ ...inp, flex:"none", width:90 }} value={itemForm.commissionRate} onChange={imf("commissionRate")} />
+              </div>
+            </div>
+
+            {/* Maturity Date | Tenor + annum */}
+            <div style={{ display:"flex", gap:16, padding:"3px 0", alignItems:"center" }}>
+              <div style={{ flex:1, display:"flex", alignItems:"center" }}>
+                <span style={lbl}>Maturity Date</span>
+                <input type="date" style={{ ...inp, maxWidth:160 }} value={itemForm.maturityDate} onChange={imf("maturityDate")} />
+              </div>
+              <div style={{ flex:1, display:"flex", alignItems:"center", gap:4 }}>
+                <span style={{ width:110, fontSize:12, flexShrink:0 }}>Tenor</span>
+                <input type="number" style={{ ...inp, flex:"none", width:70 }} value={itemForm.tenor} onChange={imf("tenor")} />
+                <span style={{ fontSize:12, color:"#555", marginLeft:4 }}>{placementDeal?.annum ?? ""}</span>
+              </div>
+            </div>
+
+            {/* Accr. Interest */}
+            <div style={{ display:"flex", padding:"3px 0", alignItems:"center" }}>
+              <span style={lbl}>Accr. Interest</span>
+              <input type="number" style={{ ...inp, flex:"none", width:100, textAlign:"right" }} value={itemForm.accrInterest} onChange={imf("accrInterest")} />
             </div>
 
             {/* Checkboxes row 1: VAT + Witholding Tax | Managed */}
@@ -1539,36 +1561,35 @@ const onContextMenuPreparing = useCallback(
               </div>
             </div>
 
-            {/* Resident Shareholders Tax */}
-            <div style={{ padding:"2px 0" }}>
-              <label style={{ fontSize:12, display:"flex", alignItems:"center", gap:4, cursor:"pointer" }}>
-                <input type="checkbox" checked={itemForm.residentShareholdersTax} onChange={imc("residentShareholdersTax")} /> Resident Shareholders Tax
-              </label>
-            </div>
-
-            {/* Take On */}
-            <div style={{ padding:"2px 0" }}>
+            {/* Checkboxes row 2: Take On + Resident Shareholders Tax */}
+            <div style={{ display:"flex", padding:"4px 0", alignItems:"center", gap:24 }}>
               <label style={{ fontSize:12, display:"flex", alignItems:"center", gap:4, cursor:"pointer" }}>
                 <input type="checkbox" checked={itemForm.takeOn} onChange={imc("takeOn")} /> Take On
+              </label>
+              <label style={{ fontSize:12, display:"flex", alignItems:"center", gap:4, cursor:"pointer" }}>
+                <input type="checkbox" checked={itemForm.residentShareholdersTax} onChange={imc("residentShareholdersTax")} /> Resident Shareholders Tax
               </label>
             </div>
           </div>
 
           {/* ── Buttons ──────────────────────────────────────────── */}
-          <div style={{ display:"flex", justifyContent:"flex-end", gap:8, marginTop:8 }}>
-            <button
+          <div className="modal-actions flex gap-2 justify-end mt-2">
+            <ShadcnButton
+              variant="outline"
+              size="sm"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-800"
               onClick={handleCloseModal}
-              style={{ background:"#e8e8e8", border:"2px outset #fff", padding:"4px 24px", fontSize:12, cursor:"pointer", minWidth:70 }}
             >
-              Cancel
-            </button>
-            <button
+              <FaBan className="w-4 h-4 mr-2" /> Cancel
+            </ShadcnButton>
+            <ShadcnButton
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white"
               onClick={handleSaveItem}
               disabled={isSavingItem}
-              style={{ background:"#e8e8e8", border:"2px outset #fff", padding:"4px 24px", fontSize:12, cursor: isSavingItem ? "not-allowed" : "pointer", minWidth:70 }}
             >
-              {isSavingItem ? "Saving…" : "Save"}
-            </button>
+              <FaSave className="w-4 h-4 mr-2" /> {isSavingItem ? "Saving…" : "Save"}
+            </ShadcnButton>
           </div>
         </div>
       </Modal>

@@ -188,6 +188,7 @@ function OrderListGrid(props) {
   const clientparams = useSelector((state) => state.clientparams);
   const rejectionReasonOptions = clientparams?.data?.RejectionReasonType || [];
 const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalKey, setModalKey] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [isSearchActive, setIsSearchActive] = useState(false);
 
@@ -197,7 +198,7 @@ const [isModalOpen, setIsModalOpen] = useState(false);
     const [lastSelectedRowId, setLastSelectedRowId] = useState(null);
   const genericTabsRef = useRef(null);
 
-  const handleOpenModal = () => setIsModalOpen(true);
+  const handleOpenModal = () => { setModalKey(k => k + 1); setIsModalOpen(true); };
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setInputValue("");
@@ -1099,8 +1100,8 @@ useEffect(() => {
 
           {/* Tabs */}
           <div className="tabs-container">
-            <GenericTabs 
-           
+            <GenericTabs
+              key={modalKey}
               ref={genericTabsRef}
               handleInterestMaturityChange={handleInterestMaturityChange}
               onCalculationDataChange={handleInterestMaturityChange}

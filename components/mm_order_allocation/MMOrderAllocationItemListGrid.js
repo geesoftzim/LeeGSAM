@@ -1283,9 +1283,9 @@ const onContextMenuPreparing = useCallback(
                 <span style={lbl}>Amount</span>
                 <input style={inp} value={itemForm.amount} onChange={imf("amount")} />
               </div>
-              <div style={{ flex:1, display:"flex", alignItems:"center" }}>
-                <span style={{ width:100, fontSize:12, flexShrink:0 }}>Management Fee</span>
-                <input type="number" style={inp} value={itemForm.managementFee} onChange={imf("managementFee")} />
+              <div style={{ flex:1, alignItems:"center" }}>
+                <span style={lbl}>Management Fee</span>
+                <input type="number" style={{ ...inp, flex:"none", width:90 }} value={itemForm.managementFee} onChange={imf("managementFee")} />
               </div>
             </div>
 
